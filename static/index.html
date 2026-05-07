@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PromptScribe</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span>History</span>
+        <button id="new-session" class="ghost small" title="New session">+</button>
+      </div>
+      <ul id="history" class="history"></ul>
+    </aside>
+
+    <div class="main-col">
+      <header>
+        <button id="toggle-sidebar" class="ghost small" title="Toggle history">☰</button>
+        <div class="wordmark">PromptScribe</div>
+        <div class="status" id="status">idle</div>
+      </header>
+
+      <main>
+        <div class="modes" role="tablist">
+          <button class="mode-chip active" data-mode="general">General</button>
+          <button class="mode-chip" data-mode="coding">Coding</button>
+          <button class="mode-chip" data-mode="image">Image</button>
+          <button class="mode-chip" data-mode="creative">Creative</button>
+        </div>
+
+        <button id="record" class="record idle" aria-label="Toggle recording">●</button>
+        <div id="vu" class="vu"><div id="vu-fill"></div></div>
+
+        <section class="transcript-section">
+          <h2>Dictation</h2>
+          <div id="transcript" class="transcript"></div>
+        </section>
+
+        <section>
+          <h2>Prompt</h2>
+          <div id="prompt" class="prompt-panel" data-mode="general"></div>
+
+          <div class="action-row">
+            <button id="forge" class="primary" disabled>Forge</button>
+            <button id="reroll" class="ghost" disabled>Re-roll</button>
+            <button id="efficient" class="ghost" disabled>Make efficient</button>
+            <button id="embellish" class="ghost" disabled>Embellish</button>
+            <button id="copy" class="ghost" disabled>Copy</button>
+            <button id="export" class="ghost" disabled>Export .md</button>
+            <button id="clear" class="ghost" hidden>Clear</button>
+          </div>
+        </section>
+
+        <details class="settings">
+          <summary>Settings</summary>
+
+          <label>Length
+            <span class="seg-radio" id="length-radio">
+              <button data-length="short">Short</button>
+              <button data-length="medium" class="active">Medium</button>
+              <button data-length="long">Long</button>
+            </span>
+          </label>
+
+          <label>Transcription engine
+            <select id="asr-engine">
+              <option value="whisper" selected>Whisper (local, proven)</option>
+              <option value="gemma4">Gemma 4 (no Whisper)</option>
+            </select>
+          </label>
+
+          <label>Whisper model
+            <select id="whisper">
+              <option value="distil-small.en">distil-small.en</option>
+              <option value="distil-medium.en" selected>distil-medium.en</option>
+              <option value="distil-large-v3">distil-large-v3</option>
+            </select>
+          </label>
+
+          <label>Forge model (Ollama)
+            <select id="ollama">
+              <option value="gemma2:2b" selected>gemma2:2b (16 GB Macs)</option>
+              <option value="llama3.1:8b">llama3.1:8b</option>
+              <option value="qwen2.5:7b">qwen2.5:7b</option>
+              <option value="gemma4:e2b">gemma4:e2b</option>
+            </select>
+          </label>
+
+          <label>Silence threshold (ms)
+            <input id="silence-ms" type="range" min="300" max="1500" step="50" value="800" />
+            <span id="silence-ms-val" class="settings-val">800 ms</span>
+          </label>
+
+          <label class="toggle">
+            <input id="auto-forge" type="checkbox" checked />
+            Auto-forge when I stop recording
+          </label>
+
+          <label class="toggle">
+            <input id="hide-transcript" type="checkbox" />
+            Hide dictation panel (focus on the prompt)
+          </label>
+        </details>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
