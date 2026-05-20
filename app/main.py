@@ -33,7 +33,16 @@ _GEMMA_ASR: GemmaTranscriber | None = None
 _FORGER: PromptForge | None = None
 
 DEFAULT_WHISPER = "distil-medium.en"
-DEFAULT_OLLAMA = "gemma2:2b"
+DEFAULT_OLLAMA = "gemma4:e2b"
+
+# Cache PromptForge instances per model so we don't reinit on every session.
+_FORGE_CACHE: dict[str, PromptForge] = {}
+
+
+def _get_forger(model: str) -> PromptForge:
+    if model not in _FORGE_CACHE:
+        _FORGE_CACHE[model] = PromptForge(model)
+    return _FORGE_CACHE[model]
 
 
 @asynccontextmanager
@@ -46,6 +55,7 @@ async def lifespan(app: FastAPI):
 
     logger.info("Pinging Ollama (%s)…", DEFAULT_OLLAMA)
     _FORGER = PromptForge(DEFAULT_OLLAMA)
+    _FORGE_CACHE[DEFAULT_OLLAMA] = _FORGER
     await _FORGER.warmup()
     logger.info("PromptForge warm.")
 
@@ -155,10 +165,12 @@ async def ws(websocket: WebSocket) -> None:
                 try:
                     asr_engine = client_settings.get("asr_engine", "whisper")
                     transcriber = _GEMMA_ASR if asr_engine == "gemma4" else _TRANSCRIBER
+                    forge_model = client_settings.get("ollama_model", DEFAULT_OLLAMA)
+                    forger = _get_forger(forge_model)
                     orchestrator = PromptForgeOrchestrator(
                         send=send,
                         transcriber=transcriber,
-                        forge=_FORGER,
+                        forge=forger,
                         mode=client_settings.get("mode", "general"),
                         length=client_settings.get("length", "medium"),
                         auto_forge_on_stop=client_settings.get("auto_forge_on_stop", True),
@@ -229,6 +241,8 @@ async def ws(websocket: WebSocket) -> None:
                         orchestrator.transcriber = _GEMMA_ASR
                     elif new_engine == "whisper" and _TRANSCRIBER is not None:
                         orchestrator.transcriber = _TRANSCRIBER
+                if "ollama_model" in s:
+                    orchestrator.forger = _get_forger(s["ollama_model"])
                 await send({"type": "settings_updated"})
 
             else:

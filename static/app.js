@@ -83,6 +83,7 @@ function getSettings() {
     mode: currentMode,
     length: currentLength,
     asr_engine: asrEngineSel.value,
+    ollama_model: ollamaSel.value,
     silence_ms: parseInt(silenceMs.value, 10),
     auto_forge_on_stop: autoForgeCb.checked,
   };

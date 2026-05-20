@@ -10,8 +10,8 @@ Sibling project to [EchoScribe](../EchoScribe/). Shares the same audio + ASR pip
 # 1. System deps (skip if you've already set up EchoScribe)
 brew install portaudio ffmpeg
 
-# 2. Ollama model — same one as EchoScribe; reuses memory
-ollama pull gemma2:2b   # or llama3.1:8b for 24 GB+ Macs
+# 2. Ollama model — defaults to gemma4:e2b (shared with EchoScribe, no extra download)
+ollama pull gemma4:e2b   # or gemma2:2b for a leaner 1.6 GB option
 
 # 3. Python env
 python3 -m venv venv && source venv/bin/activate
@@ -48,3 +48,8 @@ Same as EchoScribe — exactly one outbound connection, to `localhost:11434`. Ve
 ```bash
 lsof -i -nP | grep python
 ```
+## To run it:
+
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --port 8001
